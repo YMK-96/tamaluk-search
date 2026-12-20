@@ -1,0 +1,71 @@
+name: تحديث الإعلانات ونشر الموقع
+
+on:
+  schedule:
+    - cron: "17 */12 * * *"   # every 12 hours (UTC)
+  workflow_dispatch:          # manual run from the Actions tab
+  push:
+    branches: [main]          # redeploy the site when code changes
+
+permissions:
+  contents: write   # commit refreshed data
+  pages: write      # deploy to GitHub Pages
+  id-token: write
+
+concurrency:
+  group: update-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch latest announcements from Ehkaam
+        id: fetch
+        if: github.event_name != 'push'
+        continue-on-error: true   # still deploy the last good data if the source is down
+        run: python scripts/fetch_ads.py
+
+      - name: Commit updated data
+        if: steps.fetch.outcome == 'success'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          if git diff --cached --quiet; then
+            echo "No data changes."
+          else
+            git commit -m "تحديث بيانات الإعلانات $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Report fetch failure
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::error::Fetching from ehkaam.sa failed; the site was deployed with the previous data."
+          exit 1

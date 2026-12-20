@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>باحث إعلانات التملك</title>
+  <meta name="description" content="أداة شخصية مستقلة للبحث السريع في إعلانات طلبات تملك العقارات المنشورة للعموم: البحث بالاسم أو رقم الطلب أو المنطقة والمدينة.">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="author" content="YousefMK">
+  <meta name="theme-color" content="#0f5132">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f766e'/><path d='M18 44V26l14-10 14 10v18H36V34h-8v10z' fill='white'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="container hero__inner">
+      <div class="brand">
+        <span class="brand__logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 21V10l9-7 9 7v11h-6v-7H9v7z"/></svg>
+        </span>
+        <div>
+          <h1>باحث إعلانات التملك</h1>
+          <p>ابحث في إعلانات طلبات تملك العقارات المنشورة للعموم، بالاسم أو رقم الطلب أو المنطقة</p>
+        </div>
+      </div>
+
+      <div class="sync" id="sync">
+        <span class="sync__dot"></span>
+        <span id="syncText">جارٍ تحميل البيانات…</span>
+      </div>
+
+      <div class="stats" id="stats" hidden>
+        <div class="stat"><b id="statTotal">—</b><span>إعلان منشور</span></div>
+        <div class="stat"><b id="statActive">—</b><span>ضمن مهلة الاعتراض</span></div>
+        <div class="stat"><b id="statRegions">—</b><span>منطقة</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" aria-label="البحث والتصفية">
+      <div class="search">
+        <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
+        <input id="q" type="search" inputmode="search" autocomplete="off"
+               placeholder="اكتب اسم صاحب الطلب، أو رقم الطلب، أو اسم المدينة…" aria-label="بحث">
+        <button class="search__clear" id="clearQ" type="button" aria-label="مسح البحث" hidden>✕</button>
+      </div>
+
+      <div class="filters">
+        <label class="field">
+          <span>المنطقة</span>
+          <select id="region"><option value="">كل المناطق</option></select>
+        </label>
+        <label class="field">
+          <span>المدينة / المحافظة</span>
+          <select id="city" disabled><option value="">كل المدن</option></select>
+        </label>
+        <label class="field">
+          <span>نوع العقار</span>
+          <select id="estateType"><option value="">الكل</option></select>
+        </label>
+        <label class="field">
+          <span>الترتيب</span>
+          <select id="sort">
+            <option value="newest">الأحدث نشرًا</option>
+            <option value="ending">الأقرب لانتهاء المهلة</option>
+            <option value="areaDesc">المساحة: الأكبر أولًا</option>
+            <option value="areaAsc">المساحة: الأصغر أولًا</option>
+          </select>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="activeOnly">
+          <span class="toggle__track"><span class="toggle__thumb"></span></span>
+          <span>الإعلانات النشطة فقط</span>
+        </label>
+      </div>
+    </section>
+
+    <div class="progress" id="progress" hidden><div class="progress__bar" id="progressBar"></div></div>
+
+    <div class="summary" id="summary" aria-live="polite"></div>
+
+    <section id="regionsGrid" class="regions" aria-label="المناطق"></section>
+
+    <section id="results" class="results" aria-label="النتائج"></section>
+
+    <div class="more">
+      <button id="loadMore" class="btn btn--ghost" type="button" hidden>عرض المزيد</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="disclaimer">
+        <p><strong>إخلاء مسؤولية</strong></p>
+        <ul>
+          <li>هذا الموقع <strong>مبادرة شخصية تطوعية وغير ربحية</strong>، وليس موقعًا رسميًا، ولا يتبع منصة إحكام ولا أي جهة حكومية أو خاصة، ولا يمثّلها.</li>
+          <li>جميع البيانات المعروضة <strong>منقولة كما هي</strong> من صفحة الإعلانات المنشورة للعموم على منصة إحكام، دون أي تعديل في مضمونها، وقد يتأخر تحديثها عدة ساعات.</li>
+          <li>لا يضمن الموقع دقة البيانات أو اكتمالها أو حداثتها، و<strong>لا يتحمّل مُعِدّه أي مسؤولية</strong> عن أي قرار أو إجراء يُتخذ بناءً عليها.</li>
+          <li><strong>المرجع الرسمي الوحيد هو منصة إحكام</strong>، ويجب التحقق منها مباشرة، وتقديم أي اعتراض عبرها فقط.</li>
+          <li>الموقع لا يجمع أي بيانات عن زوّاره، ولا يطلب أي معلومات شخصية، ولا يستخدم أدوات تتبّع.</li>
+        </ul>
+      </div>
+      <p class="credit">إعداد وتصميم: <strong><bdi>YousefMK</bdi></strong> · مبادرة شخصية</p>
+      <p class="footer__links">
+        <a href="https://ehkaam.sa/published-ads" target="_blank" rel="noopener">المصدر الرسمي: منصة إحكام ↗</a>
+      </p>
+    </div>
+  </footer>
+
+  <template id="cardTpl">
+    <article class="card">
+      <div class="card__top">
+        <div class="card__id">
+          <span class="label">رقم الطلب</span>
+          <button class="copy" type="button" title="نسخ رقم الطلب"><b class="js-id"></b>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V3h13v13h-4v4H4V7zm2 0h7v7h2V5h-9zM6 9v9h9V9z"/></svg>
+          </button>
+        </div>
+        <div class="days">
+          <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="ring__bg" cx="18" cy="18" r="15.5"/>
+            <circle class="ring__fg" cx="18" cy="18" r="15.5"/>
+          </svg>
+          <div class="days__text"><b class="js-days"></b><span class="js-days-label"></span></div>
+        </div>
+      </div>
+      <h3 class="card__owner js-owner"></h3>
+      <dl class="card__meta">
+        <div><dt>المنطقة والمدينة</dt><dd class="js-place"></dd></div>
+        <div><dt>نوع العقار والمساحة</dt><dd class="js-estate"></dd></div>
+        <div><dt>تاريخ النشر</dt><dd class="js-pub"></dd></div>
+        <div><dt>نهاية مهلة الاعتراض</dt><dd class="js-end"></dd></div>
+      </dl>
+      <div class="card__actions">
+        <a class="btn btn--primary" href="https://ehkaam.sa/published-ads" target="_blank" rel="noopener">
+          تقديم اعتراض عبر المنصة الرسمية
+        </a>
+        <a class="btn btn--ghost js-map" target="_blank" rel="noopener" hidden>الموقع على الخريطة</a>
+      </div>
+    </article>
+  </template>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
